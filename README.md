@@ -33,7 +33,7 @@ Design: [Tab Auto-Closer](docs/chrome-extensions/designs/tab-auto-closer.mdx).
 
 ## Install from this repository
 
-1. Clone this repository.
+1. Clone this repository: `git clone git@git.cobranch.app:kfirs/chrome-extensions.git`.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and pick the extension's directory, e.g. `tab-auto-closer/`.
 4. On the options page that opens, click **Save** and allow access to the sites listed.
@@ -52,4 +52,4 @@ Publishing lets every Chrome you sign in to install and update the extension, wi
 
 ## Develop
 
-`make test` runs the unit tests (Node.js 22 or later).
+`make test` runs the unit tests (Node.js 22 or later), and `npm ci && npm run format` formats everything with Prettier. Job `ci/check` of `cobranch.yaml` runs both checks on every push to a branch, and `main` takes a branch only once it passed.
