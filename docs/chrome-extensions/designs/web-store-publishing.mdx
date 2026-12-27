@@ -1,0 +1,79 @@
+---
+title: Publishing to the Chrome Web Store
+description: "A merge into main that raises an extension's version uploads it to the Chrome Web Store and submits it for review, with no stored secret."
+---
+
+Proposed 2026-12-27 · [KFIRS-767](https://cobranch.app/kfirs/issues/KFIRS-767) · Branches: [kfirs/chrome-extensions#3](https://cobranch.app/kfirs/chrome-extensions/3), [kfirs/infra#119](https://cobranch.app/kfirs/infra/119)
+
+## Context and goal
+
+An extension reaches a browser without developer mode only through the Chrome Web Store, and stays current there only if each release is uploaded. Doing that by hand means a zip, a dashboard and a memory of doing it. The goal: raising `version` in an extension's `manifest.json` is the whole release, and no credential of the store's is stored anywhere.
+
+## Design
+
+```mermaid
+sequenceDiagram
+  participant Main as main of kfirs/chrome-extensions
+  participant Job as Job publish<br/>(scripts/publish.py)
+  participant Google as Google's token services
+  participant Store as Chrome Web Store API v2
+  Main->>Job: a merge moves main
+  Job->>Google: the run's ID token, for the provider cobranch-jobs
+  Google-->>Job: access token of chrome-web-store@arikkfir, scope chromewebstore
+  loop each extension of web-store.json
+    Job->>Store: fetchStatus
+    Store-->>Job: the published and submitted versions
+    alt manifest version is above them all
+      Job->>Store: upload the extension's zip
+      Job->>Store: publish (submit for review)
+    else
+      Note over Job: nothing to publish
+    end
+  end
+  Store-->>Store: review, then publish with the item's visibility
+```
+
+| Part                 | What it holds                                                                                                                                   |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `web-store.json`     | The publisher's ID, and each extension's directory with its item's ID. Neither is a secret: both are in the item's address                      |
+| `scripts/publish.py` | The whole job, on Python's standard library: signs in, compares versions, zips, uploads and submits                                             |
+| Job `publish`        | Runs the script on pushes to `main` alone, and names the provider and the service account under `cloud` ([how a job signs in][cloud access])    |
+| The service account  | `chrome-web-store@arikkfir.iam.gserviceaccount.com`, which `kfirs/infra` creates and grants ([its page][gcp]). The publisher's account lists it |
+
+[cloud access]: https://cobranch.app/kfirs/cobranch/blob/main/docs/cobranch/designs/job-cloud-access.mdx
+[gcp]: https://cobranch.app/kfirs/infra/blob/main/docs/terraform/gcp.mdx
+
+The script trades the run's ID token for the service account's access token itself, in two calls, rather than through `gcloud`: the store takes only a token of scope `chromewebstore`, and the credential file Cobranch writes asks for the cloud's general scope.
+
+The store publishes with whatever visibility and rollout the item has in the dashboard. The job changes neither.
+
+## Decisions
+
+| Decision                                    | Why                                                                                                          | Rejected                                                                                                                                    |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| A job, not a delivery root                  | Cobranch's delivery has no root for the Web Store                                                            | A script wrapped around a bucket root: it would deliver nothing the store reads                                                             |
+| A service account through workload identity | No secret exists to leak or rotate. Google trusts job `publish` of this repository's `main` and nothing else | An OAuth refresh token of the publisher's Google account, as a secret: it never expires, and acts as the person                             |
+| The version decides                         | The store refuses an upload whose version didn't rise, so the job asks first and stays green on other merges | Publishing on a tag: a second step to forget, and tags are a person's to push                                                               |
+| Compare against submitted versions too      | A version waiting for review isn't uploaded twice by the next merge                                          |                                                                                                                                             |
+| The first upload of an item is by hand      | The API can't create an item, and its listing and privacy answers are a person's to give                     |                                                                                                                                             |
+| Python's standard library                   | It zips and calls HTTP with no dependency to pin or audit                                                    | Node.js, the extensions' language: it has no zip of its own. An action or CLI from the store's community: a third party in the release path |
+
+## Security and failure modes
+
+- **Who can publish.** Whoever can merge into `main`. A branch may redefine the job, but its run's token says its own ref, and the provider takes only `refs/heads/main`.
+- **What the token can do.** It is the service account's, for the store's scope alone, for an hour. The service account holds no role in the project.
+- **An item under review** refuses an upload, and the run fails with the store's answer. Wait for the review or cancel it in the dashboard, then run the job again.
+- **A rejected review** leaves the published version in place. Fix the cause and raise the version again.
+- **One extension's failure** doesn't stop the others: the job goes through them all, and fails at the end if any failed.
+
+## Rollout and manual steps
+
+1. [kfirs/infra#119](https://cobranch.app/kfirs/infra/119) merges and delivers: the API, the service account and its grant.
+2. The publisher adds the service account's address under **Account** in the [developer dashboard](https://chrome.google.com/webstore/devconsole). The store takes one service account per publisher.
+3. This branch merges. Its first run finds version 1.0.0 already submitted by hand, and publishes nothing.
+
+To roll back, remove the job from `cobranch.yaml`; to cut the access at once, remove the service account from the dashboard.
+
+## Open questions
+
+None.

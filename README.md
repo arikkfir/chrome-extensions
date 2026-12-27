@@ -42,13 +42,10 @@ After pulling changes, click the extension's reload button on `chrome://extensio
 
 ## Publish to the Chrome Web Store
 
-Publishing lets every Chrome you sign in to install and update the extension, with no developer mode.
+Publishing lets every Chrome you sign in to install and update the extension, with no developer mode. Job `publish` of `cobranch.yaml` does it on every merge into `main` ([design](docs/chrome-extensions/designs/web-store-publishing.mdx)).
 
-1. Register once at the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole) (a one-time fee).
-2. Run `make package`, which writes `dist/<extension>.zip`.
-3. In the dashboard, add a new item, upload the zip, and fill in its listing and privacy practices.
-4. Under **Distribution**, pick a visibility: **Private** shows it only to the testers you list by email, **Unlisted** to anyone with its link, **Public** to everyone.
-5. Submit it for review. A new version is the same zip with a higher `version` in `manifest.json`.
+- **To release an extension**, raise `version` in its `manifest.json`. Once the branch merges, the job uploads the extension and submits it for review, and the store publishes it when the review passes. A merge that raises no version publishes nothing.
+- **To add an extension**, create its item by hand, since the store's API can't: run `make package`, upload `dist/<extension>.zip` as a new item in the [developer dashboard](https://chrome.google.com/webstore/devconsole), fill in its listing, privacy practices and visibility, and submit it. Then add its directory and item ID to `web-store.json`, and its directory to `EXTENSIONS` in the `Makefile`.
 
 ## Develop
 
