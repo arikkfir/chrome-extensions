@@ -57,7 +57,9 @@ def store_token():
 
 
 def version_key(version):
-    return [int(part) for part in version.split(".")]
+    # Chrome reads a version as four numbers, so 1.0 and 1.0.0.0 are one version.
+    parts = [int(part) for part in version.split(".")]
+    return parts + [0] * (4 - len(parts))
 
 
 def store_versions(status):
@@ -112,4 +114,5 @@ def main():
     sys.exit(1 if failed_count else 0)
 
 
-main()
+if __name__ == "__main__":
+    main()
