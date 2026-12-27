@@ -1,0 +1,31 @@
+# Cobranch's settings for this repository: what a merge into main needs, and the jobs pushes run.
+branches:
+  main:
+    requires:
+      annotations: [ci/check]
+      linkedIssue: true
+jobs:
+  # ci/check installs the pinned Prettier, checks the formatting and runs the extensions' unit tests.
+  ci/check:
+    on:
+      # Not main: the merge queue already checked the commit main moves to.
+      push:
+        branches: ["**", "!main"]
+    timeout: 10m
+    pod:
+      containers:
+        - name: check
+          image: docker.io/library/node:22.22.0-alpine3.23@sha256:e4bf2a82ad0a4037d28035ae71529873c069b13eb0455466ae0bc13363826e34
+          workingDir: /workspace
+          # npm keeps its cache and logs under HOME; the run's user can't write the image's own.
+          env:
+            - { name: HOME, value: /tmp }
+          command: [sh, -euc]
+          args:
+            - |
+              npm ci --no-audit --no-fund
+              npm run format:check
+              npm test
+          resources:
+            requests: { cpu: 500m, memory: 256Mi }
+            limits: { memory: 512Mi }
