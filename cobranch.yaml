@@ -29,3 +29,23 @@ jobs:
           resources:
             requests: { cpu: 500m, memory: 256Mi }
             limits: { memory: 512Mi }
+  # publish uploads to the Chrome Web Store each extension whose version rose, and submits it for review. Google trusts
+  # the job of this name, from this repository's main, to act as the store's service account.
+  publish:
+    on:
+      push:
+        branches: [main]
+    timeout: 10m
+    cloud:
+      google:
+        provider: projects/8909046976/locations/global/workloadIdentityPools/cobranch-kfirs/providers/cobranch-jobs
+        serviceAccount: chrome-web-store@arikkfir.iam.gserviceaccount.com
+    pod:
+      containers:
+        - name: publish
+          image: docker.io/library/python:3.13.18-bookworm@sha256:13fd93ea124518ab0c504b2eabd13e11d22706a958c82c0091b0399f22c2f82f
+          workingDir: /workspace
+          command: [python3, scripts/publish.py]
+          resources:
+            requests: { cpu: 100m, memory: 64Mi }
+            limits: { memory: 256Mi }
