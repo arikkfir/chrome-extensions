@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Tab Auto-Closer",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "homepage_url": "https://arikkfir.dev",
   "description": "Closes tabs whose address matches your patterns, such as Slack's \"open in app\" pages, a few seconds after they load.",
   "minimum_chrome_version": "110",
   "permissions": ["storage", "scripting"],

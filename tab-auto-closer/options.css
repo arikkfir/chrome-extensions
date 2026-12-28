@@ -136,6 +136,12 @@ button.secondary {
   color: var(--muted);
 }
 
+footer {
+  margin-top: 32px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
 #example-patterns {
   margin: 4px 0 20px;
   font:
