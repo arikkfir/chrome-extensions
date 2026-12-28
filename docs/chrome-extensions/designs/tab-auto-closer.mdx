@@ -34,7 +34,7 @@ sequenceDiagram
   end
 ```
 
-- `settings.js` holds the defaults (3 seconds; Slack's `archives`, `app_redirect` and `ssb/redirect` pages) and validates patterns. Settings live in `chrome.storage.sync`, so they follow the Chrome profile.
+- `settings.js` holds the defaults (3 seconds, no patterns), the example patterns the options page offers (Slack's `archives`, `app_redirect` and `ssb/redirect` pages) and validates patterns. Settings live in `chrome.storage.sync`, so they follow the Chrome profile: the patterns, and the patterns box as typed, so its `#` comments survive.
 - `background.js` registers `content.js` for the patterns whose site the user granted, again whenever the patterns or permissions change, and closes the tab of the content script that asks.
 - `content.js` reads the delay, shows a banner in a closed shadow root that counts down with a **Keep open** button, then asks the worker to close its tab. A delay of 0 closes the tab at once, with no banner.
 - `options.html` edits the delay and patterns, requests the sites' access on **Save**, gives up the rest, and lists which sites have access.
@@ -47,14 +47,16 @@ sequenceDiagram
 | Chrome match patterns                                               | They are what `registerContentScripts` and host permissions take, so a pattern needs no translation and its site is its permission.                                                     | Regular expressions or URLPattern: need a URL feed from every tab, which needs the broad permissions above.                                                                     |
 | The worker closes the tab                                           | `window.close()` only closes windows a script opened. `tabs.remove` needs no permission.                                                                                                |                                                                                                                                                                                 |
 | A countdown banner with **Keep open**                               | Chrome's "Open Slack?" prompt, or a page you meant to read, would otherwise vanish with the tab.                                                                                        | Closing silently.                                                                                                                                                               |
-| Narrow Slack defaults                                               | `https://*.slack.com/*` would close the web client (`app.slack.com/client`) too.                                                                                                        |                                                                                                                                                                                 |
+| Narrow Slack examples                                               | `https://*.slack.com/*` would close the web client (`app.slack.com/client`) too.                                                                                                        |                                                                                                                                                                                 |
+| No patterns on install                                              | A pattern closes nothing until Save grants its site, so patterns shown before that read as if they already worked ([KFIRS-822](https://cobranch.app/kfirs/issues/KFIRS-822)).           | Slack's patterns filled in, as 1.0.0 did. Granting Slack on install: an install warning, and access nobody asked for.                                                           |
+| The patterns box is stored as typed                                 | Comments and switched-off patterns are still there when the page opens again. The parsed patterns are stored beside it, for the background script.                                      | Storing only the patterns: comments would vanish on Save.                                                                                                                       |
 
 ## Security and failure modes
 
 - The extension can read and change pages only on the granted sites, and only runs its content script on pages matching a pattern. It sends nothing anywhere.
 - A pattern whose site was not granted closes nothing; the options page shows it without access.
 - A hand-off page that redirects to the web client before the delay ends unloads the content script, so the tab stays.
-- If Slack moves its hand-off pages to other paths, the defaults stop matching until the patterns are updated.
+- If Slack moves its hand-off pages to other paths, the examples stop matching until the patterns are updated.
 
 ## Rollout
 

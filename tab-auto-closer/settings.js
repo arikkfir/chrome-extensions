@@ -2,14 +2,19 @@
 
 export const DEFAULTS = Object.freeze({
   delaySeconds: 3,
-  // Slack's pages that hand a link over to the desktop app and then stay open. The web client (app.slack.com/client)
-  // matches none of them.
-  patterns: Object.freeze([
-    "https://*.slack.com/archives/*",
-    "https://*.slack.com/app_redirect*",
-    "https://*.slack.com/ssb/redirect*",
-  ]),
+  // None: a pattern closes nothing until its site is granted on Save, so a pattern shown before that would mislead.
+  patterns: Object.freeze([]),
+  // The patterns box as typed, comments included. null until a version that keeps it has saved.
+  patternsText: null,
 });
+
+// Slack's pages that hand a link over to the desktop app and then stay open. The web client (app.slack.com/client)
+// matches none of them.
+export const EXAMPLE_PATTERNS = Object.freeze([
+  "https://*.slack.com/archives/*",
+  "https://*.slack.com/app_redirect*",
+  "https://*.slack.com/ssb/redirect*",
+]);
 
 export const MAX_DELAY_SECONDS = 600;
 
@@ -34,13 +39,14 @@ export function isValidDelay(seconds) {
   return Number.isInteger(seconds) && seconds >= 0 && seconds <= MAX_DELAY_SECONDS;
 }
 
-// Parses the options page's text box: one pattern per line, blank lines ignored, duplicates dropped.
+// Parses the options page's text box: one pattern per line, blank lines and lines starting with # ignored, duplicates
+// dropped.
 export function parsePatterns(text) {
   const patterns = [];
   const invalid = [];
   for (const line of text.split("\n")) {
     const pattern = line.trim();
-    if (pattern === "" || patterns.includes(pattern)) {
+    if (pattern === "" || pattern.startsWith("#") || patterns.includes(pattern)) {
       continue;
     }
     (isValidPattern(pattern) ? patterns : invalid).push(pattern);

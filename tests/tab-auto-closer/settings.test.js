@@ -1,10 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { DEFAULTS, isValidDelay, isValidPattern, originOf, parsePatterns } from "../../tab-auto-closer/settings.js";
+import {
+  DEFAULTS,
+  EXAMPLE_PATTERNS,
+  isValidDelay,
+  isValidPattern,
+  originOf,
+  parsePatterns,
+} from "../../tab-auto-closer/settings.js";
 
-test("default patterns are valid and leave Slack's web client alone", () => {
-  for (const pattern of DEFAULTS.patterns) {
+test("a new install has no patterns", () => {
+  assert.deepEqual(DEFAULTS.patterns, []);
+});
+
+test("example patterns are valid and leave Slack's web client alone", () => {
+  for (const pattern of EXAMPLE_PATTERNS) {
     assert.ok(isValidPattern(pattern), pattern);
     assert.ok(!pattern.includes("/client"), pattern);
   }
@@ -47,6 +58,12 @@ test("parsePatterns trims, skips blanks and duplicates, and reports invalid line
   );
   assert.deepEqual(patterns, ["https://*.slack.com/archives/*", "https://zoom.us/j/*"]);
   assert.deepEqual(invalid, ["not a pattern"]);
+});
+
+test("parsePatterns ignores lines starting with #", () => {
+  const { patterns, invalid } = parsePatterns("# Slack\nhttps://zoom.us/j/*\n  #https://*.slack.com/archives/*\n#");
+  assert.deepEqual(patterns, ["https://zoom.us/j/*"]);
+  assert.deepEqual(invalid, []);
 });
 
 test("isValidDelay takes whole seconds from 0 to 600", () => {
