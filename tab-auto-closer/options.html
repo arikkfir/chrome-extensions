@@ -26,13 +26,15 @@
           <a href="https://developer.chrome.com/docs/extensions/develop/concepts/match-patterns" target="_blank"
             >match patterns</a
           >, such as <code>https://*.zoom.us/j/*</code>. <code>*.example.com</code> also matches
-          <code>example.com</code>. Saving asks Chrome for access to each pattern's site, and gives up access to sites
-          no pattern needs anymore.
+          <code>example.com</code>. A line starting with <code>#</code> is a comment. Saving asks Chrome for access to
+          each pattern's site, and gives up access to sites no pattern needs anymore.
         </p>
+        <p class="hint">Examples, for the pages Slack leaves open after handing a link to its desktop app:</p>
+        <pre id="example-patterns"></pre>
 
         <div class="actions">
           <button type="submit">Save</button>
-          <button type="button" id="defaults" class="secondary">Restore defaults</button>
+          <button type="button" id="add-examples" class="secondary">Add the examples</button>
         </div>
         <p id="status" role="status"></p>
       </form>

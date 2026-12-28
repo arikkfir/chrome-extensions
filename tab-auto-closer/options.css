@@ -135,3 +135,11 @@ button.secondary {
   font-family: system-ui, sans-serif;
   color: var(--muted);
 }
+
+#example-patterns {
+  margin: 4px 0 20px;
+  font:
+    13px/1.5 ui-monospace,
+    monospace;
+  color: var(--muted);
+}
