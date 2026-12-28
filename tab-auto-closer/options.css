@@ -135,3 +135,9 @@ button.secondary {
   font-family: system-ui, sans-serif;
   color: var(--muted);
 }
+
+footer {
+  margin-top: 32px;
+  font-size: 13px;
+  color: var(--muted);
+}
