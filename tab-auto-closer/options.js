@@ -1,4 +1,4 @@
-import { DEFAULTS, getSettings, isValidDelay, MAX_DELAY_SECONDS, originOf, parsePatterns } from "./settings.js";
+import { EXAMPLE_PATTERNS, getSettings, isValidDelay, MAX_DELAY_SECONDS, originOf, parsePatterns } from "./settings.js";
 
 const form = document.getElementById("options");
 const delayInput = document.getElementById("delay");
@@ -6,9 +6,9 @@ const patternsInput = document.getElementById("patterns");
 const status = document.getElementById("status");
 const access = document.getElementById("access");
 
-function fill({ delaySeconds, patterns }) {
+function fill({ delaySeconds, patterns, patternsText }) {
   delayInput.value = delaySeconds;
-  patternsInput.value = patterns.join("\n");
+  patternsInput.value = patternsText ?? patterns.join("\n");
 }
 
 function report(message, isError = false) {
@@ -42,8 +42,8 @@ async function releaseUnusedOrigins(origins) {
   }
 }
 
-async function save(delaySeconds, patterns, origins, granted) {
-  await chrome.storage.sync.set({ delaySeconds, patterns });
+async function save(delaySeconds, patterns, patternsText, origins, granted) {
+  await chrome.storage.sync.set({ delaySeconds, patterns, patternsText });
   await releaseUnusedOrigins(origins);
   await renderAccess();
   if (granted) {
@@ -61,7 +61,8 @@ form.addEventListener("submit", (event) => {
     report(`The delay must be a whole number of seconds from 0 to ${MAX_DELAY_SECONDS}.`, true);
     return;
   }
-  const { patterns, invalid } = parsePatterns(patternsInput.value);
+  const patternsText = patternsInput.value;
+  const { patterns, invalid } = parsePatterns(patternsText);
   if (invalid.length > 0) {
     report(`Not a valid pattern: ${invalid.join(", ")}`, true);
     return;
@@ -72,13 +73,16 @@ form.addEventListener("submit", (event) => {
   const origins = [...new Set(patterns.map(originOf))];
   const request = origins.length > 0 ? chrome.permissions.request({ origins }) : Promise.resolve(true);
   request
-    .then((granted) => save(delaySeconds, patterns, origins, granted))
+    .then((granted) => save(delaySeconds, patterns, patternsText, origins, granted))
     .catch((error) => report(`Could not save: ${error.message}`, true));
 });
 
-document.getElementById("defaults").addEventListener("click", () => {
-  fill(DEFAULTS);
-  report("Defaults restored. Save to apply them.");
+document.getElementById("example-patterns").textContent = EXAMPLE_PATTERNS.join("\n");
+document.getElementById("add-examples").addEventListener("click", () => {
+  const { patterns } = parsePatterns(patternsInput.value);
+  const missing = EXAMPLE_PATTERNS.filter((pattern) => !patterns.includes(pattern));
+  patternsInput.value = [patternsInput.value.trimEnd(), ...missing].filter((part) => part !== "").join("\n");
+  report("Examples added. Save to apply them.");
 });
 
 getSettings().then(fill);
