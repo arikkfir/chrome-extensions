@@ -10,7 +10,7 @@ Small Chrome extensions, written here rather than installed from the Chrome Web 
 
 Opening a Slack link (or a Zoom or Teams one) leaves a tab behind once the desktop app takes over. Tab Auto-Closer closes such tabs a few seconds after they load (3 by default), and shows a banner that counts down and lets you keep the tab open.
 
-Its options page (the toolbar icon, or right-click it and pick **Options**) holds the delay and the list of URL patterns, one per line, as Chrome [match patterns](https://developer.chrome.com/docs/extensions/develop/concepts/match-patterns). It starts empty, and a line starting with `#` is a comment. The page offers Slack's hand-off pages as examples, which leave Slack's web client (`app.slack.com/client`) alone:
+Its options page (the toolbar icon, or right-click it and pick **Options**) holds the delay and the list of URL patterns, one per line, as Chrome [match patterns](https://developer.chrome.com/docs/extensions/develop/concepts/match-patterns). A pattern names its scheme, `https://` or `http://`: `*://` is refused. It starts empty, and a line starting with `#` is a comment. The page offers Slack's hand-off pages as examples, which leave Slack's web client (`app.slack.com/client`) alone:
 
 ```text
 https://*.slack.com/archives/*

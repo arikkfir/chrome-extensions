@@ -24,7 +24,7 @@ test("example patterns are valid and leave Slack's web client alone", () => {
 test("isValidPattern accepts http and https match patterns", () => {
   for (const pattern of [
     "https://*.slack.com/archives/*",
-    "*://teams.microsoft.com/l/*",
+    "https://teams.microsoft.com/l/*",
     "http://localhost:8080/*",
     "https://*/*",
   ]) {
@@ -35,6 +35,7 @@ test("isValidPattern accepts http and https match patterns", () => {
 test("isValidPattern rejects what Chrome or the manifest's permissions wouldn't take", () => {
   for (const pattern of [
     "slack.com/archives/*",
+    "*://teams.microsoft.com/l/*",
     "https://slack.com",
     "file:///tmp/*",
     "<all_urls>",
@@ -47,7 +48,8 @@ test("isValidPattern rejects what Chrome or the manifest's permissions wouldn't 
 
 test("originOf drops the path", () => {
   assert.equal(originOf("https://*.slack.com/archives/*"), "https://*.slack.com/*");
-  assert.equal(originOf("*://zoom.us/j/*"), "*://zoom.us/*");
+  assert.equal(originOf("http://zoom.us/j/*"), "http://zoom.us/*");
+  assert.throws(() => originOf("*://zoom.us/j/*"));
   assert.equal(originOf("http://localhost:8080/x"), "http://localhost:8080/*");
   assert.throws(() => originOf("slack.com"));
 });
