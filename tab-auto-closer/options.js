@@ -1,4 +1,12 @@
-import { EXAMPLE_PATTERNS, getSettings, isValidDelay, MAX_DELAY_SECONDS, originOf, parsePatterns } from "./settings.js";
+import {
+  EXAMPLE_PATTERNS,
+  getSettings,
+  isValidDelay,
+  isValidPattern,
+  MAX_DELAY_SECONDS,
+  originOf,
+  parsePatterns,
+} from "./settings.js";
 
 const form = document.getElementById("options");
 const delayInput = document.getElementById("delay");
@@ -18,7 +26,8 @@ function report(message, isError = false) {
 
 async function renderAccess() {
   const { patterns } = await getSettings();
-  const origins = [...new Set(patterns.map(originOf))];
+  // Stored patterns that a later version stopped accepting have no site to show.
+  const origins = [...new Set(patterns.filter(isValidPattern).map(originOf))];
   const items = await Promise.all(
     origins.map(async (origin) => {
       const item = document.createElement("li");

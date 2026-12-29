@@ -19,8 +19,9 @@ export const EXAMPLE_PATTERNS = Object.freeze([
 export const MAX_DELAY_SECONDS = 600;
 
 // A Chrome match pattern (https://developer.chrome.com/docs/extensions/develop/concepts/match-patterns) limited to
-// http and https, which are the only schemes the manifest's optional host permissions cover.
-const MATCH_PATTERN = /^(\*|https?):\/\/(\*|(?:\*\.)?[^/*]+)(\/.*)$/;
+// http and https, which are the only schemes the manifest's optional host permissions cover. A * scheme is refused:
+// the permission it needs is none of those two, and a pattern should say which scheme it closes.
+const MATCH_PATTERN = /^(https?):\/\/(\*|(?:\*\.)?[^/*]+)(\/.*)$/;
 
 export function isValidPattern(pattern) {
   return MATCH_PATTERN.test(pattern);
