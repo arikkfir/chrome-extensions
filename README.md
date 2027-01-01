@@ -50,3 +50,7 @@ Publishing lets every Chrome you sign in to install and update the extension, wi
 ## Develop
 
 `make test` runs the unit tests (Node.js 22 or later), and `npm ci && npm run format` formats everything with Prettier. Job `ci/check` of `cobranch.yaml` runs both checks on every push to a branch, and `main` takes a branch only once it passed.
+
+## License
+
+Copyright © 2026 [Arik Kfir](https://arikkfir.dev) ([KFIRS](https://kfirs.com)), licensed under the [GNU Affero General Public License, version 3](LICENSE). Whoever passes this on, or a work based on it, keeps the author's attribution in [`NOTICE`](NOTICE).
